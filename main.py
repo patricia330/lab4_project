@@ -1,7 +1,11 @@
+import json
 import random
 import game_map
+import storage
 
 random.seed(42)
+
+SAVE_FILE = "savegame.json"
 
 
 def show_help():
@@ -11,7 +15,12 @@ def show_help():
     print("  look - describe the current room")
     print("  go <direction> - move to another room")
     print("  take <item> - pick up an item")
+    print("  items - show items in current room")
+    print("  hints - show usable inventory items here")
+    print("  exits - show available exits")
     print("  visited - show visited rooms")
+    print("  save - save game to savegame.json")
+    print("  load - load game from savegame.json")
     print("  exit - finish the game")
 
 
@@ -49,8 +58,9 @@ def main():
 
     room = game_map.START_ROOM
     has_key = game_map.HAS_KEY_INITIAL
+    inventory = []
+    moves = 0
 
-    # Lab 4: record starting room in the visited set
     game_map.visited.add(room)
 
     while True:
@@ -63,12 +73,24 @@ def main():
         elif command == "look":
             describe_room(room)
 
+        elif command == "items":
+            print("Items here:", game_map.room_items(room))
+
+        elif command == "hints":
+            print("Usable inventory hints:", game_map.inventory_hints(room, inventory))
+
+        elif command == "exits":
+            print("Available exits:", game_map.available_exits(room))
+
         elif command == "visited":
             print("Visited rooms:", game_map.visited_labels(game_map.visited))
 
         elif command.startswith("go "):
             direction = command[3:].strip()
+            old_room = room
             room = move(room, direction)
+            if room != old_room:
+                moves += 1
             random_event()
 
         elif command.startswith("take "):
@@ -76,11 +98,36 @@ def main():
             if room == "storage" and item == "key":
                 if not has_key:
                     has_key = True
+                    if "key" not in inventory:
+                        inventory.append("key")
                     print("You took the key!")
                 else:
                     print("You already took the key.")
             else:
                 print("There is no such item here.")
+
+        elif command == "save":
+            state = {
+                "room": room,
+                "has_key": has_key,
+                "inventory": inventory,
+                "moves": moves,
+            }
+            storage.save_game(SAVE_FILE, state)
+            print("Game saved.")
+
+        elif command == "load":
+            try:
+                state = storage.load_game(SAVE_FILE)
+                room = state["room"]
+                has_key = state["has_key"]
+                inventory = state["inventory"]
+                moves = state["moves"]
+                print("Game loaded.")
+            except FileNotFoundError:
+                print("Save file not found.")
+            except (json.JSONDecodeError, KeyError, TypeError):
+                print("Save file is corrupted or invalid.")
 
         elif command == "exit":
             if has_key:
@@ -93,5 +140,5 @@ def main():
             print("Unknown command. Type 'help' for a list of commands.")
 
 
-if __name__ == "__main__":
+if __name__ == "_main_":
     main()

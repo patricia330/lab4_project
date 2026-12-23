@@ -1,10 +1,8 @@
 START_ROOM = "hall"
 HAS_KEY_INITIAL = False
 
-# Lab 4: List of rooms
 rooms = ["hall", "lab", "storage", "exit"]
 
-# Lab 4: Dictionary of full descriptions
 descriptions = {
     "hall": "You are in the main hall. It is dark and smells of chemicals. There is a door north to the lab, east to storage, and south to the exit.",
     "lab": "You are in the laboratory. There is a strange device on the table. The exit is to the south.",
@@ -12,7 +10,6 @@ descriptions = {
     "exit": "You are at the exit door. You need a key to open it."
 }
 
-# Short descriptions when short=True
 short_descriptions = {
     "hall": "Main hall (north: lab, east: storage, south: exit).",
     "lab": "Laboratory (south: hall).",
@@ -20,7 +17,6 @@ short_descriptions = {
     "exit": "Exit door (north: hall)."
 }
 
-# Lab 4: Dictionary of exits
 exits = {
     "hall": {"north": "lab", "east": "storage", "south": "exit"},
     "lab": {"south": "hall"},
@@ -28,11 +24,9 @@ exits = {
     "exit": {"north": "hall"}
 }
 
-# Lab 4: Set of visited rooms
 visited = set()
 
 
-# --- Lab 4 required functions ---
 
 def describe(room, short=False):
     """Returns room description from the dictionary."""
@@ -56,7 +50,6 @@ def long_rooms(room_list):
     return [r for r in room_list if len(r) > 4]
 
 
-# --- Lab 4 required list generators ---
 
 def room_descriptions_list():
     """Generator: 'room: description' for every room."""
@@ -66,3 +59,29 @@ def room_descriptions_list():
 def long_rooms_list():
     """Generator: rooms with name length > 4."""
     return [r for r in rooms if len(r) > 4]
+
+all_items = [
+    ("storage", "key"),
+    ("lab", "glass"),
+    ("hall", "flashlight"),
+]
+
+usable_pairs = {
+    ("storage", "key"),
+    ("exit", "key"),
+}
+
+
+def room_items(room, items=all_items):
+    """Generator: items located in the current room."""
+    return [item for r, item in items if r == room]
+
+
+def inventory_hints(room, inventory):
+    """Generator with full condition: only inventory items usable here."""
+    return [item for item in inventory if (room, item) in usable_pairs]
+
+
+def available_exits(room):
+    """Generator: available directions from the current room."""
+    return [direction for direction in exits.get(room, {})]
